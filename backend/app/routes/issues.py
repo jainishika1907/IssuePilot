@@ -1,6 +1,11 @@
+from typing import Literal, Optional
+
 from fastapi import APIRouter, HTTPException, Query
 
-from backend.app.services.github_service import search_github_issues
+from backend.app.services.github_service import (
+    search_github_issues,
+    GitHubAPIError
+)
 
 
 router = APIRouter(
@@ -11,18 +16,38 @@ router = APIRouter(
 
 @router.get("/search")
 async def search_issues(
-    language: str = None,
-    label: str = None,
-    keyword: str = None,
+
+    language: Optional[str] = None,
+    label: Optional[str] = None,
+    keyword: Optional[str] = None,
+
+    state: Literal["open", "closed", "all"] = "open",
+
+    repository: Optional[str] = Query(
+        default=None,
+        pattern=r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    ),
+
+    sort: Literal["updated", "created", "comments"] = "updated",
+
+    order: Literal["asc", "desc"] = "desc",
+
     per_page: int = Query(default=10, ge=1, le=30),
+
     page: int = Query(default=1, ge=1)
+
 ):
 
     try:
+
         result = await search_github_issues(
             language=language,
             label=label,
             keyword=keyword,
+            state=state,
+            repository=repository,
+            sort=sort,
+            order=order,
             per_page=per_page,
             page=page
         )
@@ -33,8 +58,9 @@ async def search_issues(
             "data": result
         }
 
-    except Exception as error:
+    except GitHubAPIError as error:
+
         raise HTTPException(
-            status_code=502,
-            detail=str(error)
+            status_code=error.status_code,
+            detail=error.message
         )

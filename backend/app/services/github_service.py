@@ -6,20 +6,35 @@ from dotenv import load_dotenv
 load_dotenv()
 
 GITHUB_API_URL = "https://api.github.com"
-
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
 
+class GitHubAPIError(Exception):
+    """Custom exception for GitHub API errors."""
+
+    def __init__(self, message, status_code=502):
+        self.message = message
+        self.status_code = status_code
+        super().__init__(message)
+
+
 async def search_github_issues(
-    language: str = None,
-    label: str = None,
-    keyword: str = None,
-    per_page: int = 10,
-    page: int = 1
+    language=None,
+    label=None,
+    keyword=None,
+    state="open",
+    repository=None,
+    sort="updated",
+    order="desc",
+    per_page=10,
+    page=1
 ):
 
-    # Step 1: Prepare the search query
-    query_parts = ["is:issue", "is:open"]
+    # Step 1: Build the GitHub search query
+    query_parts = ["is:issue"]
+
+    if state != "all":
+        query_parts.append(f"is:{state}")
 
     if language:
         query_parts.append(f"language:{language}")
@@ -30,6 +45,9 @@ async def search_github_issues(
     if keyword:
         query_parts.append(keyword)
 
+    if repository:
+        query_parts.append(f"repo:{repository}")
+
     query = " ".join(query_parts)
 
     # Step 2: Prepare request parameters
@@ -37,8 +55,8 @@ async def search_github_issues(
         "q": query,
         "per_page": per_page,
         "page": page,
-        "sort": "updated",
-        "order": "desc"
+        "sort": sort,
+        "order": order
     }
 
     # Step 3: Prepare request headers
@@ -61,29 +79,52 @@ async def search_github_issues(
             )
 
             response.raise_for_status()
-
             data = response.json()
 
     except httpx.TimeoutException:
-        raise Exception("GitHub API request timed out.")
+        raise GitHubAPIError(
+            "GitHub API request timed out.",
+            504
+        )
 
     except httpx.HTTPStatusError as error:
+
         status_code = error.response.status_code
 
-        if status_code == 403:
-            raise Exception(
-                "GitHub API rate limit or access restriction reached."
+        if status_code == 401:
+            raise GitHubAPIError(
+                "GitHub authentication failed. Check your token.",
+                502
             )
 
-        if status_code == 422:
-            raise Exception("Invalid GitHub search query.")
+        if status_code == 403:
+            remaining = error.response.headers.get(
+                "X-RateLimit-Remaining"
+            )
 
-        raise Exception(
-            f"GitHub API returned status code {status_code}."
+            if remaining == "0":
+                message = "GitHub API rate limit exceeded."
+            else:
+                message = "GitHub denied the request."
+
+            raise GitHubAPIError(message, 502)
+
+        if status_code == 422:
+            raise GitHubAPIError(
+                "Invalid GitHub search query.",
+                400
+            )
+
+        raise GitHubAPIError(
+            f"GitHub API returned status code {status_code}.",
+            502
         )
 
     except httpx.RequestError:
-        raise Exception("Unable to connect to GitHub.")
+        raise GitHubAPIError(
+            "Unable to connect to GitHub.",
+            502
+        )
 
     # Step 5: Extract and clean issue information
     issues = []
@@ -95,7 +136,10 @@ async def search_github_issues(
             continue
 
         repository_url = item.get("repository_url", "")
-        repository_name = "/".join(repository_url.rstrip("/").split("/")[-2:])
+
+        repository_name = "/".join(
+            repository_url.rstrip("/").split("/")[-2:]
+        )
 
         issue = {
             "id": item.get("id"),
@@ -110,16 +154,17 @@ async def search_github_issues(
                 for label_item in item.get("labels", [])
             ],
             "created_at": item.get("created_at"),
-            "updated_at": item.get("updated_at")
+            "updated_at": item.get("updated_at"),
+            "comments": item.get("comments")
         }
 
         issues.append(issue)
 
-    # Step 6: Return structured information
+    # Step 6: Return structured response
     return {
         "total_count": data.get("total_count", 0),
+        "incomplete_results": data.get("incomplete_results", False),
         "page": page,
         "per_page": per_page,
         "issues": issues
     }
-    
