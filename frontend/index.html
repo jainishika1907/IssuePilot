@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IssuePilot — Discover real GitHub issues, explore projects, and find opportunities to contribute to open source.">
+  <title>IssuePilot — Open Source Issue Discovery</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#hero" class="brand" aria-label="IssuePilot Home">
+        <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#181C2E"/>
+          <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" stroke="#8B5CF6" stroke-opacity="0.5" stroke-width="1.5"/>
+          <circle cx="16" cy="16" r="7.5" stroke="#A78BFA" stroke-width="2.2"/>
+          <circle cx="16" cy="16" r="2.5" fill="#DDD6FE"/>
+          <path d="M16 5V8.5M16 23.5V27M5 16H8.5M23.5 16H27" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">IssuePilot</span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+      </button>
+
+      <nav class="nav-links" id="nav-menu" aria-label="Primary navigation">
+        <a href="#hero" class="nav-link">Home</a>
+        <a href="#explore" class="nav-link">Explore Issues</a>
+        <a href="#about" class="nav-link">About</a>
+        <a
+          href="https://github.com/jainishika1907/issuepilot"
+          class="nav-link nav-github"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+      <div class="container hero-inner">
+        <div class="hero-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Live GitHub Issue Search</span>
+        </div>
+        <h1 class="hero-title">Find Your Next Open Source Contribution.</h1>
+        <p class="hero-subtitle">
+          Discover real GitHub issues, explore projects, and find opportunities to contribute to open source.
+        </p>
+
+        <form id="hero-search-form" class="hero-search" role="search">
+          <div class="hero-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <label for="hero-keyword" class="sr-only">Search GitHub issues by keyword</label>
+            <input
+              type="text"
+              id="hero-keyword"
+              class="hero-input"
+              placeholder="Search issues by keyword (e.g., authentication, docs, dark mode)..."
+              autocomplete="off"
+            >
+          </div>
+          <button type="submit" class="btn btn-primary hero-btn">
+            <span>Explore Issues</span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </form>
+
+        <div class="hero-quick-tags" aria-label="Popular beginner labels">
+          <span class="quick-tags-label">Try label:</span>
+          <button type="button" class="quick-chip" data-label="good first issue">good first issue</button>
+          <button type="button" class="quick-chip" data-label="help wanted">help wanted</button>
+          <button type="button" class="quick-chip" data-label="documentation">documentation</button>
+          <button type="button" class="quick-chip" data-label="bug">bug</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Issue Discovery Section -->
+    <section id="explore" class="explore">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Explore Issues</h2>
+            <p class="section-desc">Filter live GitHub issues by language, label, repository, status, and sort order.</p>
+          </div>
+        </div>
+
+        <!-- Search & Filter Panel -->
+        <form id="filter-form" class="filter-panel" novalidate>
+          <div class="filter-grid">
+            <div class="field">
+              <label for="filter-keyword" class="field-label">Keyword</label>
+              <input
+                type="text"
+                id="filter-keyword"
+                name="keyword"
+                class="field-input"
+                placeholder="e.g., memory leak, typo"
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="field">
+              <label for="filter-language" class="field-label">Language</label>
+              <input
+                type="text"
+                id="filter-language"
+                name="language"
+                class="field-input"
+                list="language-options"
+                placeholder="e.g., Python, TypeScript"
+                autocomplete="off"
+              >
+              <datalist id="language-options">
+                <option value="Python"></option>
+                <option value="JavaScript"></option>
+                <option value="TypeScript"></option>
+                <option value="Go"></option>
+                <option value="Rust"></option>
+                <option value="Java"></option>
+                <option value="C++"></option>
+                <option value="C#"></option>
+                <option value="Ruby"></option>
+                <option value="PHP"></option>
+                <option value="Swift"></option>
+                <option value="Kotlin"></option>
+                <option value="HTML"></option>
+                <option value="CSS"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label for="filter-label" class="field-label">Label</label>
+              <input
+                type="text"
+                id="filter-label"
+                name="label"
+                class="field-input"
+                list="label-options"
+                placeholder="e.g., good first issue"
+                autocomplete="off"
+              >
+              <datalist id="label-options">
+                <option value="good first issue"></option>
+                <option value="help wanted"></option>
+                <option value="bug"></option>
+                <option value="enhancement"></option>
+                <option value="documentation"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label for="filter-repository" class="field-label">Repository</label>
+              <input
+                type="text"
+                id="filter-repository"
+                name="repository"
+                class="field-input"
+                placeholder="owner/repository"
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <span id="repo-error" class="field-error" role="alert" hidden></span>
+            </div>
+
+            <div class="field">
+              <label for="filter-state" class="field-label">Status</label>
+              <select id="filter-state" name="state" class="field-select">
+                <option value="open" selected>Open</option>
+                <option value="closed">Closed</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filter-sort" class="field-label">Sort By</label>
+              <select id="filter-sort" name="sort" class="field-select">
+                <option value="updated" selected>Recently Updated</option>
+                <option value="created">Recently Created</option>
+                <option value="comments">Most Comments</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filter-order" class="field-label">Order</label>
+              <select id="filter-order" name="order" class="field-select">
+                <option value="desc" selected>Descending</option>
+                <option value="asc">Ascending</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filter-per-page" class="field-label">Per Page</label>
+              <select id="filter-per-page" name="per_page" class="field-select">
+                <option value="10" selected>10 results</option>
+                <option value="20">20 results</option>
+                <option value="30">30 results</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-actions">
+            <button type="button" id="reset-filters-btn" class="btn btn-ghost">Reset Filters</button>
+            <button type="submit" id="search-submit-btn" class="btn btn-primary">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span id="search-btn-text">Search Issues</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Results Status Bar -->
+        <div id="results-meta" class="results-meta" hidden>
+          <p id="results-summary" class="results-summary"></p>
+          <p id="results-note" class="results-note" hidden></p>
+        </div>
+
+        <!-- Results Container (Loading / Empty / Error / Cards) -->
+        <div id="results-container" class="results-container" aria-live="polite"></div>
+
+        <!-- Pagination -->
+        <nav id="pagination" class="pagination" aria-label="Issue search pagination" hidden>
+          <button type="button" id="prev-page-btn" class="btn btn-secondary">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            <span>Previous</span>
+          </button>
+
+          <div class="pagination-info">
+            <span id="page-indicator" class="page-indicator">Page 1</span>
+            <span id="total-count-badge" class="total-count-badge">0 issues</span>
+          </div>
+
+          <button type="button" id="next-page-btn" class="btn btn-secondary">
+            <span>Next</span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+      <div class="container">
+        <div class="about-card">
+          <div class="about-content">
+            <h2 class="section-title">About IssuePilot</h2>
+            <p class="about-text">
+              IssuePilot helps developers discover meaningful open-source contribution opportunities without the noise.
+              Search live GitHub issues directly across repositories, filter by programming language or beginner-friendly labels,
+              and jump straight to the issue on GitHub when you're ready to contribute — no account required.
+            </p>
+          </div>
+          <div class="about-highlights">
+            <div class="highlight-item">
+              <span class="highlight-title">Direct GitHub Search</span>
+              <span class="highlight-desc">Powered by the GitHub REST API via FastAPI for real-time results.</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-title">Zero Friction</span>
+              <span class="highlight-desc">No sign-up or login needed to browse, filter, and open issues.</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-title">Focused Filtering</span>
+              <span class="highlight-desc">Narrow down by language, label, repository, status, and activity.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">IssuePilot — Open-source issue discovery platform.</p>
+      <a
+        href="https://github.com/jainishika1907/issuepilot"
+        class="footer-link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View Project on GitHub
+      </a>
+    </div>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
