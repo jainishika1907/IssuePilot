@@ -57,7 +57,7 @@ Installation
 
 1. Clone the repository
 
-git clone https://github.com/YOUR_USERNAME/issuepilot.git
+git clone https://github.com/jainishika1907/issuepilot.git
 cd issuepilot
 
 2. Create a virtual environment
