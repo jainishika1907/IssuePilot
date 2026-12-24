@@ -4,12 +4,34 @@ const API_ENDPOINT = "/api/issues/search";
 const GITHUB_SEARCH_RESULT_CAP = 1000;
 const REPOSITORY_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
+const AVAILABLE_LANGUAGES = [
+  "Python",
+  "JavaScript",
+  "TypeScript",
+  "Java",
+  "C++",
+  "C#",
+  "C",
+  "Go",
+  "Rust",
+  "PHP",
+  "Ruby",
+  "Swift",
+  "Kotlin",
+  "Dart",
+  "Scala",
+  "Shell",
+  "HTML",
+  "CSS"
+];
+
 const state = {
   page: 1,
   perPage: 10,
   totalCount: 0,
   isLoading: false,
-  lastQuery: null
+  lastQuery: null,
+  selectedLanguages: []
 };
 
 const elements = {
@@ -20,7 +42,16 @@ const elements = {
   quickChips: document.querySelectorAll(".quick-chip"),
   filterForm: document.getElementById("filter-form"),
   keywordInput: document.getElementById("filter-keyword"),
-  languageInput: document.getElementById("filter-language"),
+  languageMultiselect: document.getElementById("language-multiselect"),
+  languageToggle: document.getElementById("language-dropdown-toggle"),
+  languageTriggerText: document.getElementById("language-trigger-text"),
+  languageMenu: document.getElementById("language-dropdown-menu"),
+  languageSearchInput: document.getElementById("language-search-input"),
+  languageOptionsList: document.getElementById("language-options-list"),
+  languageClearMenuBtn: document.getElementById("language-clear-menu-btn"),
+  selectedLanguagesBar: document.getElementById("selected-languages-bar"),
+  selectedLanguagesChips: document.getElementById("selected-languages-chips"),
+  clearLanguagesBtn: document.getElementById("clear-languages-btn"),
   labelInput: document.getElementById("filter-label"),
   repositoryInput: document.getElementById("filter-repository"),
   repoError: document.getElementById("repo-error"),
@@ -44,9 +75,10 @@ const elements = {
 
 function init() {
   bindNavigation();
+  initLanguageMultiSelect();
   bindForms();
   bindPagination();
-  fetchIssues(1);
+  renderInitialPromptState();
 }
 
 function bindNavigation() {
@@ -92,10 +124,163 @@ function bindForms() {
   });
 
   elements.resetBtn.addEventListener("click", () => {
-    elements.filterForm.reset();
-    elements.heroKeyword.value = "";
-    clearRepositoryError();
-    fetchIssues(1);
+    resetAllFilters();
+    renderInitialPromptState();
+  });
+}
+
+function resetAllFilters() {
+  elements.filterForm.reset();
+  elements.heroKeyword.value = "";
+  clearRepositoryError();
+  clearSelectedLanguages();
+}
+
+function initLanguageMultiSelect() {
+  renderLanguageOptions("");
+  updateLanguageTriggerLabel();
+  renderSelectedLanguageChips();
+
+  elements.languageToggle.addEventListener("click", () => {
+    const isHidden = elements.languageMenu.hidden;
+    setLanguageMenuOpen(isHidden);
+  });
+
+  elements.languageSearchInput.addEventListener("input", () => {
+    renderLanguageOptions(elements.languageSearchInput.value);
+  });
+
+  elements.languageClearMenuBtn.addEventListener("click", () => {
+    clearSelectedLanguages();
+  });
+
+  elements.clearLanguagesBtn.addEventListener("click", () => {
+    clearSelectedLanguages();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!elements.languageMultiselect.contains(event.target)) {
+      setLanguageMenuOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !elements.languageMenu.hidden) {
+      setLanguageMenuOpen(false);
+      elements.languageToggle.focus();
+    }
+  });
+}
+
+function setLanguageMenuOpen(open) {
+  elements.languageMenu.hidden = !open;
+  elements.languageToggle.setAttribute("aria-expanded", String(open));
+  if (open) {
+    elements.languageSearchInput.focus();
+  }
+}
+
+function renderLanguageOptions(filterText) {
+  const query = filterText.trim().toLowerCase();
+  const filtered = AVAILABLE_LANGUAGES.filter((lang) =>
+    lang.toLowerCase().includes(query)
+  );
+
+  elements.languageOptionsList.replaceChildren();
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "multi-select-empty";
+    empty.textContent = "No matching languages";
+    elements.languageOptionsList.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((lang) => {
+    const optionLabel = document.createElement("label");
+    optionLabel.className = "multi-select-option";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = lang;
+    checkbox.checked = state.selectedLanguages.includes(lang);
+    checkbox.addEventListener("change", () => {
+      toggleLanguage(lang, checkbox.checked);
+    });
+
+    const textSpan = document.createElement("span");
+    textSpan.textContent = lang;
+
+    optionLabel.append(checkbox, textSpan);
+    elements.languageOptionsList.appendChild(optionLabel);
+  });
+}
+
+function toggleLanguage(lang, selected) {
+  if (selected) {
+    if (!state.selectedLanguages.includes(lang)) {
+      state.selectedLanguages.push(lang);
+    }
+  } else {
+    state.selectedLanguages = state.selectedLanguages.filter((item) => item !== lang);
+  }
+  updateLanguageTriggerLabel();
+  renderSelectedLanguageChips();
+}
+
+function clearSelectedLanguages() {
+  state.selectedLanguages = [];
+  if (elements.languageSearchInput) {
+    elements.languageSearchInput.value = "";
+  }
+  renderLanguageOptions("");
+  updateLanguageTriggerLabel();
+  renderSelectedLanguageChips();
+}
+
+function updateLanguageTriggerLabel() {
+  const count = state.selectedLanguages.length;
+  if (count === 0) {
+    elements.languageTriggerText.textContent = "All languages";
+    elements.languageTriggerText.classList.remove("has-selection");
+  } else if (count <= 2) {
+    elements.languageTriggerText.textContent = state.selectedLanguages.join(", ");
+    elements.languageTriggerText.classList.add("has-selection");
+  } else {
+    elements.languageTriggerText.textContent = `${count} languages selected`;
+    elements.languageTriggerText.classList.add("has-selection");
+  }
+}
+
+function renderSelectedLanguageChips() {
+  elements.selectedLanguagesChips.replaceChildren();
+
+  if (state.selectedLanguages.length === 0) {
+    elements.selectedLanguagesBar.hidden = true;
+    return;
+  }
+
+  elements.selectedLanguagesBar.hidden = false;
+
+  state.selectedLanguages.forEach((lang) => {
+    const chip = document.createElement("span");
+    chip.className = "selected-lang-chip";
+
+    const labelSpan = document.createElement("span");
+    labelSpan.textContent = lang;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "selected-lang-remove";
+    removeBtn.setAttribute("aria-label", `Remove ${lang}`);
+    removeBtn.textContent = "×";
+    removeBtn.addEventListener("click", () => {
+      toggleLanguage(lang, false);
+      renderLanguageOptions(elements.languageSearchInput.value);
+    });
+
+    chip.append(labelSpan, removeBtn);
+    elements.selectedLanguagesChips.appendChild(chip);
   });
 }
 
@@ -148,7 +333,6 @@ function buildSearchParams(page) {
   const params = new URLSearchParams();
 
   const keyword = elements.keywordInput.value.trim();
-  const language = elements.languageInput.value.trim();
   const label = elements.labelInput.value.trim();
   const repository = elements.repositoryInput.value.trim();
   const issueState = elements.stateSelect.value;
@@ -157,7 +341,9 @@ function buildSearchParams(page) {
   const perPage = Number(elements.perPageSelect.value) || 10;
 
   if (keyword) params.set("keyword", keyword);
-  if (language) params.set("language", language);
+  state.selectedLanguages.forEach((lang) => {
+    params.append("language", lang);
+  });
   if (label) params.set("label", label);
   if (repository) params.set("repository", repository);
 
@@ -403,6 +589,27 @@ function createIssueCard(issue) {
   return card;
 }
 
+function renderInitialPromptState() {
+  state.page = 1;
+  state.totalCount = 0;
+  elements.resultsMeta.hidden = true;
+  elements.pagination.hidden = true;
+
+  const box = document.createElement("div");
+  box.className = "state-box";
+
+  const title = document.createElement("h3");
+  title.className = "state-title";
+  title.textContent = "Choose your filters to start exploring";
+
+  const message = document.createElement("p");
+  message.className = "state-message";
+  message.textContent = "Select programming languages, labels, a repository, or a keyword above, then click Search Issues to display matching GitHub issues.";
+
+  box.append(title, message);
+  elements.resultsContainer.replaceChildren(box);
+}
+
 function renderEmptyState() {
   const box = document.createElement("div");
   box.className = "state-box";
@@ -420,10 +627,8 @@ function renderEmptyState() {
   resetAction.className = "btn btn-secondary";
   resetAction.textContent = "Clear All Filters";
   resetAction.addEventListener("click", () => {
-    elements.filterForm.reset();
-    elements.heroKeyword.value = "";
-    clearRepositoryError();
-    fetchIssues(1);
+    resetAllFilters();
+    renderInitialPromptState();
   });
 
   box.append(title, message, resetAction);

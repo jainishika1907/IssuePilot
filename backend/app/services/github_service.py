@@ -18,6 +18,34 @@ class GitHubAPIError(Exception):
         super().__init__(message)
 
 
+def _normalize_languages(language):
+    """Normalize single, comma-separated, or list language inputs into unique values."""
+    if not language:
+        return []
+
+    raw_items = [language] if isinstance(language, str) else list(language)
+    normalized = []
+    seen = set()
+
+    for item in raw_items:
+        if not item:
+            continue
+        for part in str(item).split(","):
+            cleaned = part.strip()
+            if cleaned and cleaned.lower() not in seen:
+                seen.add(cleaned.lower())
+                normalized.append(cleaned)
+
+    return normalized
+
+
+def _format_language_qualifier(lang: str) -> str:
+    """Format a single language qualifier for GitHub's search query syntax."""
+    if " " in lang:
+        return f'language:"{lang}"'
+    return f"language:{lang}"
+
+
 async def search_github_issues(
     language=None,
     label=None,
@@ -36,8 +64,10 @@ async def search_github_issues(
     if state != "all":
         query_parts.append(f"is:{state}")
 
-    if language:
-        query_parts.append(f"language:{language}")
+    languages = _normalize_languages(language)
+    for lang in languages:
+        # GitHub's Search Issues API evaluates repeated language: qualifiers as OR
+        query_parts.append(_format_language_qualifier(lang))
 
     if label:
         query_parts.append(f'label:"{label}"')

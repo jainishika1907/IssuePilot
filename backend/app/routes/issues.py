@@ -1,4 +1,4 @@
-from typing import Literal, Optional
+from typing import List, Literal, Optional
 
 from fastapi import APIRouter, HTTPException, Query
 
@@ -17,7 +17,7 @@ router = APIRouter(
 @router.get("/search")
 async def search_issues(
 
-    language: Optional[str] = None,
+    language: Optional[List[str]] = Query(default=None),
     label: Optional[str] = None,
     keyword: Optional[str] = None,
 
